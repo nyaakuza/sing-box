@@ -24,6 +24,12 @@ var (
 	errRealityVerificationFailed = E.New("reality verification failed")
 )
 
+// IsRealityVerificationFailed reports whether a client handshake failed REALITY verification. The connection then
+// carries the decoy request that runs in the background and closes it, so the caller must not close it.
+func IsRealityVerificationFailed(err error) bool {
+	return errors.Is(err, errRealityVerificationFailed)
+}
+
 func parseTLSSpoofOptions(serverName string, options option.OutboundTLSOptions) (string, tlsspoof.Method, error) {
 	spoof, method, err := tlsspoof.ParseOptions(options.Spoof, options.SpoofMethod)
 	if err != nil {

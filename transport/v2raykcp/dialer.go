@@ -76,7 +76,9 @@ func (c *Client) DialContext(ctx context.Context) (net.Conn, error) {
 	if c.tlsConfig != nil {
 		tlsConn, err := tls.ClientHandshake(ctx, kcpConn, c.tlsConfig)
 		if err != nil {
-			kcpConn.Close()
+			if !tls.IsRealityVerificationFailed(err) {
+				kcpConn.Close()
+			}
 			return nil, E.Cause(err, "TLS handshake")
 		}
 		return tlsConn, nil
