@@ -212,6 +212,6 @@ replace github.com/reF1nd/sing-snell => github.com/reF1nd/sing-snell-reF1nd v0.0
 replace github.com/sagernet/sing-vmess => github.com/nyaakuza/sing-vmess v0.2.8-mod.5
 
 // AmneziaWG for the Tailscale endpoint: the device obfuscation and the engine hook.
-replace github.com/sagernet/wireguard-go => github.com/nyaakuza/wireguard-go v0.0.8-0.20261028195059-3c5a73645a5b
+replace github.com/sagernet/wireguard-go => github.com/nyaakuza/wireguard-go v0.0.8-0.20261213003138-1486081e77c8
 
 replace github.com/sagernet/tailscale => github.com/nyaakuza/tailscale v1.102.1-sing-box-1.14-mod.5.0.20261028194817-175451e9604b
