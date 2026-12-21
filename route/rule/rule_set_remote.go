@@ -92,6 +92,17 @@ func (s *RemoteRuleSet) String() string {
 	return s.content.Load().String()
 }
 
+func checkRuleSetRedirect(req *http.Request, via []*http.Request) error {
+	// Supplying a redirect hook replaces the standard client's ten-hop limit.
+	if len(via) >= 10 {
+		return E.New("too many rule-set redirects")
+	}
+	if len(via) > 0 && via[len(via)-1].URL.Scheme == "https" && req.URL.Scheme != "https" {
+		return E.New("refusing insecure rule-set redirect")
+	}
+	return nil
+}
+
 func (s *RemoteRuleSet) StartContext(ctx context.Context, startContext *adapter.HTTPStartContext) error {
 	s.cacheFile = service.FromContext[adapter.CacheFile](s.ctx)
 	transport, err := s.resolveTransport()
@@ -99,7 +110,7 @@ func (s *RemoteRuleSet) StartContext(ctx context.Context, startContext *adapter.
 		return E.Cause(err, "create rule-set http client")
 	}
 	startContext.Register(transport)
-	s.httpClient = &http.Client{Transport: transport}
+	s.httpClient = &http.Client{Transport: transport, CheckRedirect: checkRuleSetRedirect}
 	if s.cacheFile != nil {
 		savedSet := s.cacheFile.LoadRuleSet(s.tag)
 		if savedSet != nil {
