@@ -5,6 +5,8 @@ import (
 	"crypto/tls"
 	"errors"
 	"io"
+	"slices"
+	"strings"
 
 	"github.com/sagernet/sing-box/adapter"
 	C "github.com/sagernet/sing-box/constant"
@@ -23,9 +25,7 @@ func TLSClientHello(ctx context.Context, metadata *adapter.InboundContext, reade
 	}).HandshakeContext(ctx)
 	if clientHello != nil {
 		metadata.Protocol = C.ProtocolTLS
-		if domain := M.ParseSocksaddrHostPort(clientHello.ServerName, 0).Fqdn; domain != "" {
-			metadata.Domain = domain
-		}
+		setClientHelloDomain(metadata, clientHello.ServerName, clientHello.Extensions)
 		return nil
 	}
 	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
@@ -33,4 +33,14 @@ func TLSClientHello(ctx context.Context, metadata *adapter.InboundContext, reade
 	} else {
 		return err
 	}
+}
+
+func setClientHelloDomain(metadata *adapter.InboundContext, serverName string, extensions []uint16) {
+	const extensionEncryptedClientHello = 0xfe0d
+	domain := M.ParseSocksaddrHostPort(serverName, 0).Fqdn
+	// ECH can be GREASE, so only ignore the outer SNI advertised for this destination.
+	if domain == "" || (strings.EqualFold(domain, metadata.ECHPublicName) && slices.Contains(extensions, extensionEncryptedClientHello)) {
+		return
+	}
+	metadata.Domain = domain
 }

@@ -62,12 +62,13 @@ type InboundContext struct {
 
 	// sniffer
 
-	Protocol     string
-	Domain       string
-	Client       string
-	SniffContext any
-	SnifferNames []string
-	SniffError   error
+	Protocol      string
+	Domain        string
+	ECHPublicName string
+	Client        string
+	SniffContext  any
+	SnifferNames  []string
+	SniffError    error
 	// OverriddenAddress is the address the client dialed when a sniff action replaced the destination
 	// with the sniffed domain. Address rules keep matching it until the name is resolved or a route
 	// option overrides the address.

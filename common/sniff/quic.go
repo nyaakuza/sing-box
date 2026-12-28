@@ -18,7 +18,6 @@ import (
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing/common/buf"
 	E "github.com/sagernet/sing/common/exceptions"
-	M "github.com/sagernet/sing/common/metadata"
 
 	"golang.org/x/crypto/hkdf"
 )
@@ -315,9 +314,7 @@ func QUICClientHello(ctx context.Context, metadata *adapter.InboundContext, pack
 		metadata.SniffContext = fragments
 		return E.Cause1(ErrNeedMoreData, err)
 	}
-	if domain := M.ParseSocksaddrHostPort(fingerprint.ServerName, 0).Fqdn; domain != "" {
-		metadata.Domain = domain
-	}
+	setClientHelloDomain(metadata, fingerprint.ServerName, fingerprint.Extensions)
 	for metadata.Client == "" {
 		if len(frameTypeList) == 1 {
 			metadata.Client = C.ClientFirefox
