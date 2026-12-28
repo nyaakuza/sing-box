@@ -4,7 +4,7 @@ go 1.27.1
 
 require (
 	filippo.io/age v1.3.1
-	github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20261116
+	github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20261221
 	github.com/anytls/sing-anytls v0.0.13
 	github.com/caddyserver/certmagic v0.25.3-0.20260421143802-60d9d8b415d6
 	github.com/caddyserver/zerossl v0.1.5
@@ -27,7 +27,7 @@ require (
 	github.com/logrusorgru/aurora v2.0.3+incompatible
 	github.com/mattn/go-runewidth v0.0.27
 	github.com/mdlayher/netlink v1.11.2
-	github.com/metacubex/mihomo v1.19.34
+	github.com/metacubex/mihomo v1.19.36
 	github.com/metacubex/utls v1.9.0-alpha.1
 	github.com/mholt/acmez/v3 v3.1.6
 	github.com/miekg/dns v1.1.72
@@ -134,10 +134,10 @@ require (
 	github.com/mdlayher/socket v0.6.0 // indirect
 	github.com/metacubex/chacha v0.1.5 // indirect
 	github.com/metacubex/randv2 v0.2.0 // indirect
-	github.com/metacubex/sing v0.5.9 // indirect
+	github.com/metacubex/sing v0.5.11 // indirect
 	github.com/mitchellh/go-ps v1.0.0 // indirect
 	github.com/philhofer/fwd v1.2.0 // indirect
-	github.com/pierrec/lz4/v4 v4.1.27 // indirect
+	github.com/pierrec/lz4/v4 v4.1.30 // indirect
 	github.com/pion/dtls/v3 v3.1.5 // indirect
 	github.com/pion/logging v0.2.4 // indirect
 	github.com/pion/transport/v4 v4.0.2 // indirect
@@ -175,7 +175,7 @@ require (
 	github.com/sagernet/cronet-go/lib/windows_arm64 v0.0.0-20261126082848-2767273ce7ab // indirect
 	github.com/sirupsen/logrus v1.9.4 // indirect
 	github.com/smallstep/pkcs7 v0.1.1 // indirect
-	github.com/spf13/pflag v1.0.10 // indirect
+	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/tailscale/certstore v0.1.1-0.20260409135935-3638fb84b77d // indirect
 	github.com/tailscale/hujson v0.0.0-20260302212456-ecc657c15afd // indirect
 	github.com/tailscale/netlink v1.1.1-0.20240822203006-4d49adab4de7 // indirect
@@ -202,9 +202,9 @@ require (
 
 replace github.com/reF1nd/sing-snell => github.com/reF1nd/sing-snell-reF1nd v0.0.8
 
-replace github.com/sagernet/sing-vmess => github.com/nyaakuza/sing-vmess v0.2.8-mod.5
+replace github.com/sagernet/sing-vmess => github.com/nyaakuza/sing-vmess v0.2.9-0.20261228130841-ed9f738ce3ef
 
 // AmneziaWG for the Tailscale endpoint: the device obfuscation and the engine hook.
 replace github.com/sagernet/wireguard-go => github.com/nyaakuza/wireguard-go v0.0.8-0.20261220232553-75bc6db13284
 
-replace github.com/sagernet/tailscale => github.com/nyaakuza/tailscale v1.102.1-sing-box-1.14-mod.5.0.20261220232554-597fa296750d
+replace github.com/sagernet/tailscale => github.com/nyaakuza/tailscale v1.102.1-sing-box-1.14-mod.5.0.20261228124441-5483d0b3e3f8
