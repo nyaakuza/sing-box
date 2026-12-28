@@ -58,8 +58,10 @@ func NewClient(ctx context.Context, dialer N.Dialer, serverAddr M.Socksaddr, opt
 		headers.Del("Host")
 		requestURL.Host = host
 	} else if tlsConfig != nil && tlsConfig.ServerName() != "" {
-		serverName := M.ParseSocksaddrHostPort(tlsConfig.ServerName(), 0).Unwrap()
-		if serverName.IsIPv6() {
+		serverName := M.ParseSocksaddrHostPort(tlsConfig.ServerName(), serverAddr.Port).Unwrap()
+		if serverAddr.Port != 443 {
+			requestURL.Host = serverName.String()
+		} else if serverName.IsIPv6() {
 			requestURL.Host = "[" + serverName.AddrString() + "]"
 		} else {
 			requestURL.Host = serverName.AddrString()
