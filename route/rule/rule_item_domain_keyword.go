@@ -17,10 +17,10 @@ func NewDomainKeywordItem(keywords []string) *DomainKeywordItem {
 }
 
 func (r *DomainKeywordItem) Match(metadata *adapter.InboundContext) bool {
-	domainHost := metadata.DomainForMatch()
-	if domainHost == "" {
-		return false
-	}
+	return metadata.MatchDomain(r.match)
+}
+
+func (r *DomainKeywordItem) match(domainHost string) bool {
 	for _, keyword := range r.keywords {
 		if strings.Contains(domainHost, keyword) {
 			return true

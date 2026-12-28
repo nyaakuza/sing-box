@@ -38,10 +38,10 @@ func NewDomainRegexItem(expressions []string) (*DomainRegexItem, error) {
 }
 
 func (r *DomainRegexItem) Match(metadata *adapter.InboundContext) bool {
-	domainHost := metadata.DomainForMatch()
-	if domainHost == "" {
-		return false
-	}
+	return metadata.MatchDomain(r.match)
+}
+
+func (r *DomainRegexItem) match(domainHost string) bool {
 	for _, matcher := range r.matchers {
 		if matcher.MatchString(domainHost) {
 			return true

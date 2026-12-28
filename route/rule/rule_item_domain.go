@@ -16,6 +16,24 @@ type DomainItem struct {
 	description string
 }
 
+func canonicalDomains(names []string) []string {
+	var normalized []string
+	for i, name := range names {
+		host := strings.ToLower(strings.TrimSuffix(name, "."))
+		if host == name || host == "" || strings.HasSuffix(host, ".") {
+			continue
+		}
+		if normalized == nil {
+			normalized = slices.Clone(names)
+		}
+		normalized[i] = host
+	}
+	if normalized == nil {
+		return names
+	}
+	return normalized
+}
+
 func NewDomainItem(domains []string, domainSuffixes []string) (*DomainItem, error) {
 	if slices.Contains(domains, "") {
 		return nil, E.New("domain: empty item is not allowed")
@@ -46,7 +64,7 @@ func NewDomainItem(domains []string, domainSuffixes []string) (*DomainItem, erro
 		}
 	}
 	return &DomainItem{
-		domain.NewMatcher(domains, domainSuffixes, false),
+		domain.NewMatcher(canonicalDomains(domains), canonicalDomains(domainSuffixes), false),
 		description,
 	}, nil
 }
@@ -59,11 +77,7 @@ func NewRawDomainItem(matcher *domain.Matcher) *DomainItem {
 }
 
 func (r *DomainItem) Match(metadata *adapter.InboundContext) bool {
-	domainHost := metadata.DomainForMatch()
-	if domainHost == "" {
-		return false
-	}
-	return r.matcher.Match(domainHost)
+	return metadata.MatchDomain(r.matcher.Match)
 }
 
 func (r *DomainItem) String() string {

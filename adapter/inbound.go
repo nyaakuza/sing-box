@@ -136,12 +136,22 @@ func (c *InboundContext) ResetRuleMatchCache() {
 	c.DeferredIPCIDRMatchGroups = 0
 }
 
-func (c *InboundContext) DomainForMatch() string {
-	domain := c.Domain
-	if domain == "" {
-		domain = c.Destination.Fqdn
+func (c *InboundContext) domainName() string {
+	if c.Domain != "" {
+		return strings.ToLower(c.Domain)
 	}
-	return strings.ToLower(strings.TrimSuffix(domain, "."))
+	return strings.ToLower(c.Destination.Fqdn)
+}
+
+func (c *InboundContext) DomainForMatch() string {
+	return strings.TrimSuffix(c.domainName(), ".")
+}
+
+// Existing binary lists and patterns may explicitly match the terminating dot.
+func (c *InboundContext) MatchDomain(match func(string) bool) bool {
+	name := c.domainName()
+	host, dotted := strings.CutSuffix(name, ".")
+	return host != "" && match(host) || dotted && match(name)
 }
 
 func (c *InboundContext) DNSResponseAddressesForMatch() []netip.Addr {

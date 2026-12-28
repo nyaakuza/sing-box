@@ -24,11 +24,7 @@ func NewRawAdGuardDomainItem(matcher *domain.AdGuardMatcher) *AdGuardDomainItem 
 }
 
 func (r *AdGuardDomainItem) Match(metadata *adapter.InboundContext) bool {
-	domainHost := metadata.DomainForMatch()
-	if domainHost == "" {
-		return false
-	}
-	return r.matcher.Match(domainHost)
+	return metadata.MatchDomain(r.matcher.Match)
 }
 
 func (r *AdGuardDomainItem) String() string {
