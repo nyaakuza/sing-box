@@ -1,6 +1,7 @@
 package encryption
 
 import (
+	"context"
 	"crypto/cipher"
 	"crypto/ecdh"
 	"crypto/mlkem"
@@ -67,6 +68,10 @@ func (i *ClientInstance) IsFullRandomXorMode() bool {
 }
 
 func (i *ClientInstance) Handshake(conn net.Conn) (*CommonConn, error) {
+	return i.HandshakeContext(context.Background(), conn)
+}
+
+func (i *ClientInstance) HandshakeContext(ctx context.Context, conn net.Conn) (*CommonConn, error) {
 	if i.NfsPKeys == nil {
 		return nil, E.New("uninitialized")
 	}
@@ -152,7 +157,11 @@ func (i *ClientInstance) Handshake(conn net.Conn) (*CommonConn, error) {
 			clientHello = clientHello[l:]
 		}
 		if len(paddingGaps) > i {
-			time.Sleep(paddingGaps[i])
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(paddingGaps[i]):
+			}
 		}
 	}
 

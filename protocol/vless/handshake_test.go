@@ -4,8 +4,11 @@ import (
 	"context"
 	"crypto/ecdh"
 	"crypto/rand"
+	"errors"
+	"io"
 	"net"
 	"testing"
+	"time"
 
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/protocol/vless/encryption"
@@ -27,6 +30,54 @@ func (d handshakeDialer) DialContext(context.Context, string, M.Socksaddr) (net.
 }
 func (handshakeDialer) ListenPacket(context.Context, M.Socksaddr) (net.PacketConn, error) {
 	return nil, net.ErrClosed
+}
+
+func TestStalledEncryptionHandshakeStopsOnCancel(t *testing.T) {
+	key, err := ecdh.X25519().GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, network := range []string{"tcp", "udp", "packet"} {
+		t.Run(network, func(t *testing.T) {
+			raw, peer := net.Pipe()
+			defer peer.Close()
+			defer raw.Close()
+			client := new(encryption.ClientInstance)
+			if err := client.Init([][]byte{key.PublicKey().Bytes()}, 0, 0, "100-35-35"); err != nil {
+				t.Fatal(err)
+			}
+			dialer := vlessDialer{dialer: handshakeDialer{raw}, encryption: client, logger: log.NewNOPFactory().Logger()}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			result := make(chan error, 1)
+			go func() {
+				dst := M.ParseSocksaddr("example.invalid:53")
+				if network == "packet" {
+					_, err := dialer.ListenPacket(ctx, dst)
+					result <- err
+				} else {
+					_, err := dialer.DialContext(ctx, network, dst)
+					result <- err
+				}
+			}()
+			peer.SetReadDeadline(time.Now().Add(3 * time.Second))
+			if _, err := peer.Read(make([]byte, 4096)); err != nil {
+				t.Fatal(err)
+			}
+			cancel()
+			select {
+			case err := <-result:
+				if !errors.Is(err, context.Canceled) {
+					t.Fatalf("unexpected handshake result: %v", err)
+				}
+			case <-time.After(time.Second):
+				t.Fatal("cancellation left the handshake blocked")
+			}
+			if _, err := peer.Read(make([]byte, 1)); !errors.Is(err, io.EOF) {
+				t.Fatalf("connection left open: %v", err)
+			}
+		})
+	}
 }
 
 func TestFailedPacketEncryptionClosesOriginalConnection(t *testing.T) {

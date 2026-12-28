@@ -216,6 +216,25 @@ func (h *Outbound) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 
 type vlessDialer Outbound
 
+// The peer can finish TLS and then stall the inner handshake indefinitely.
+func (h *vlessDialer) handshake(ctx context.Context, conn net.Conn) (net.Conn, error) {
+	ctx, cancel := context.WithTimeout(ctx, C.TCPTimeout)
+	defer cancel()
+	stop := context.AfterFunc(ctx, func() { conn.Close() })
+	encrypted, err := h.encryption.HandshakeContext(ctx, conn)
+	if !stop() {
+		return nil, E.Cause(ctx.Err(), "encryption handshake")
+	}
+	if err == nil {
+		err = ctx.Err()
+	}
+	if err != nil {
+		conn.Close()
+		return nil, E.Cause(err, "encryption handshake")
+	}
+	return encrypted, nil
+}
+
 func (h *vlessDialer) DialContext(ctx context.Context, network string, destination M.Socksaddr) (net.Conn, error) {
 	ctx, metadata := adapter.ExtendContext(ctx)
 	metadata.Outbound = h.Tag()
@@ -257,12 +276,10 @@ func (h *vlessDialer) DialContext(ctx context.Context, network string, destinati
 
 	// Apply encryption if configured
 	if h.encryption != nil {
-		encConn, err := h.encryption.Handshake(conn)
+		conn, err = h.handshake(ctx, conn)
 		if err != nil {
-			common.Close(conn)
-			return nil, E.Cause(err, "encryption handshake")
+			return nil, err
 		}
-		conn = encConn
 	}
 
 	// For Vision: wrap the connection to expose the TLS/encryption connection for vless client
@@ -350,12 +367,10 @@ func (h *vlessDialer) ListenPacket(ctx context.Context, destination M.Socksaddr)
 	}
 	// Apply encryption if configured
 	if h.encryption != nil {
-		encrypted, handshakeErr := h.encryption.Handshake(conn)
-		if handshakeErr != nil {
-			common.Close(conn)
-			return nil, E.Cause(handshakeErr, "encryption handshake")
+		conn, err = h.handshake(ctx, conn)
+		if err != nil {
+			return nil, err
 		}
-		conn = encrypted
 	}
 	if h.xudp {
 		return h.client.DialEarlyXUDPPacketConn(conn, destination)
